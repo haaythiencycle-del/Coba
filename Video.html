@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Touch Layer Video</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:black;
+  overflow:hidden; /* tidak pakai scroll */
+}
+
+video{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+
+/* Layer transparan untuk menangkap sentuhan */
+.touch-layer{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:2;
+}
+</style>
+</head>
+<body>
+
+<video id="video" preload="auto">
+  <source src="video.mp4" type="video/mp4">
+</video>
+
+<div class="touch-layer" id="touchLayer"></div>
+
+<script>
+const video = document.getElementById("video");
+const touchLayer = document.getElementById("touchLayer");
+
+let startY = 0;
+
+video.addEventListener("loadedmetadata", () => {
+
+  touchLayer.addEventListener("touchstart", (e) => {
+    startY = e.touches[0].clientY;
+  });
+
+  touchLayer.addEventListener("touchmove", (e) => {
+    let currentY = e.touches[0].clientY;
+    let delta = startY - currentY;
+
+    // atur sensitivitas
+    let sensitivity = 0.003;
+
+    video.currentTime += delta * sensitivity;
+
+    // batas agar tidak keluar durasi
+    if(video.currentTime < 0) video.currentTime = 0;
+    if(video.currentTime > video.duration) video.currentTime = video.duration;
+
+    startY = currentY;
+  });
+
+});
+</script>
+
+</body>
+</html>
